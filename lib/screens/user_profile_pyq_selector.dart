@@ -153,7 +153,7 @@ class _UserProfilePyqSelectorState extends State<UserProfilePyqSelector> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [lightPurple.withOpacity(0.8), primaryPurple],
+          colors: [const Color.fromARGB(255, 93, 0, 255).withAlpha(80), primaryPurple],
         ),
         borderRadius: BorderRadius.circular(16),
       ),

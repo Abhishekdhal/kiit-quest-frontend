@@ -292,7 +292,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withAlpha(20),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(Icons.forum, color: Colors.white, size: 28),
@@ -358,7 +358,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF5e35b1).withOpacity(0.1),
+                                color: const Color(0xFF5e35b1).withAlpha(10),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -417,7 +417,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
+                                            color: Colors.black.withAlpha(50),
                                         blurRadius: 10,
                                         offset: const Offset(0, 4),
                                       ),
@@ -449,7 +449,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                                                     borderRadius: BorderRadius.circular(14),
                                                     boxShadow: [
                                                       BoxShadow(
-                                                        color: const Color(0xFF5e35b1).withOpacity(0.3),
+                                                        color: const Color(0xFF5e35b1).withAlpha(30),
                                                         blurRadius: 8,
                                                         offset: const Offset(0, 4),
                                                       ),
@@ -545,7 +545,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                                                 color: const Color(0xFFf9f9f9),
                                                 borderRadius: BorderRadius.circular(12),
                                                 border: Border.all(
-                                                  color: const Color(0xFFe1bee7).withOpacity(0.5),
+                                                  color: const Color(0xFFe1bee7).withAlpha(50),
                                                   width: 1,
                                                 ),
                                               ),
@@ -571,7 +571,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                                                 gradient: LinearGradient(
                                                   colors: [
                                                     const Color(0xFFf3e5f5),
-                                                    const Color(0xFFf3e5f5).withOpacity(0.5),
+                                                    const Color(0xFFf3e5f5).withAlpha(50),
                                                   ],
                                                 ),
                                                 borderRadius: BorderRadius.circular(12),

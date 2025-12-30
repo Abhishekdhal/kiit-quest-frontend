@@ -297,7 +297,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF5e35b1).withOpacity(0.3),
+                color: const Color(0xFF5e35b1).withAlpha(30),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),

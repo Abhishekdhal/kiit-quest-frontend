@@ -362,7 +362,7 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
                                 ),
                               ],
                               const SizedBox(height: 40),
-                              Center(child: Text('Study Smart, Score Better', style: TextStyle(fontSize: 12, color: const Color(0xFF5e35b1).withOpacity(0.6), letterSpacing: 1))),
+                              Center(child: Text('Study Smart, Score Better', style: TextStyle(fontSize: 12, color: const Color(0xFF5e35b1).withAlpha(60), letterSpacing: 1))),
                             ],
                           ),
                         ),
@@ -381,7 +381,7 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
     return Container(
       padding: const EdgeInsets.all(20),
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withAlpha(50), blurRadius: 10, offset: const Offset(0, 4))]),
       child: Row(
         children: [
           Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFf3e5f5), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: const Color(0xFF5e35b1), size: 24)),

@@ -164,7 +164,7 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
                 child: ChoiceChip(
                   label: Text(type),
                   selected: _selectedType == type,
-                  selectedColor: primaryPurple.withOpacity(0.2),
+                  selectedColor: primaryPurple.withAlpha(20),
                   checkmarkColor: primaryPurple,
                   labelStyle: TextStyle(
                     color: _selectedType == type ? primaryPurple : Colors.black,
