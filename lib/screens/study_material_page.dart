@@ -221,7 +221,7 @@ class _StudyMaterialPageState extends State<StudyMaterialPage> {
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
           const SizedBox(height: 16),
-          Text("Failed to load: $error"),
+          Text("Please check your internet connection"),
           TextButton(
             onPressed: () {
               Provider.of<SubjectProvider>(context, listen: false)

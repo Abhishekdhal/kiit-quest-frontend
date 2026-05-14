@@ -71,7 +71,7 @@ class _CommunityPageState extends State<CommunityPage>
       } else {
         setState(() => _isLoading = false);
         if (mounted) {
-          _showSnackBar('Error loading posts: $e', isError: true);
+          _showSnackBar('Check your internet connection', isError: true);
         }
       }
     }

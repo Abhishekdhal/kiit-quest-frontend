@@ -14,8 +14,16 @@ class AboutPage extends StatelessWidget {
       },
     );
 
-    if (await canLaunchUrl(emailLaunchUri)) {
-      await launchUrl(emailLaunchUri);
+    try {
+      if (!await launchUrl(emailLaunchUri, mode: LaunchMode.externalApplication)) {
+        throw 'Could not launch $emailLaunchUri';
+      }
+    } catch (e) {
+      // Fallback for some android versions
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Could not open email app"), backgroundColor: Colors.red, behavior: SnackBarBehavior.floating),
+      );
     }
   }
 
@@ -107,7 +115,7 @@ class AboutPage extends StatelessWidget {
                 ],
               ),
               child: const Text(
-                "A dedicated platform to help KIIT students access PYQs, study notes, and academic resources efficiently.",
+                "A dedicated platform to help KIIT students access study resources efficiently.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
