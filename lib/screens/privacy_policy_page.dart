@@ -14,8 +14,10 @@ class PrivacyPolicyPage extends StatelessWidget {
       },
     );
 
-    if (await canLaunchUrl(emailLaunchUri)) {
-      await launchUrl(emailLaunchUri);
+    try {
+      await launchUrl(emailLaunchUri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint("Could not launch email: $e");
     }
   }
 
