@@ -98,7 +98,7 @@ class DownloadService {
     }
   }
 
-  static Future<String?> exportToPublicStorage(String localPath, String fileName) async {
+  static Future<String?> exportToPublicStorage(String localPath, String title) async {
     try {
       final localFile = File(localPath);
       if (!await localFile.exists()) {

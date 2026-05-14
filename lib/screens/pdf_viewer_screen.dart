@@ -187,8 +187,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                   onPressed: () async {
                     if (_localPath != null) {
                       _showSnackBar("Saving to storage...");
-                      final fileName = DownloadService.getFileName(widget.title, widget.fileUrl);
-                      final publicPath = await DownloadService.exportToPublicStorage(_localPath!, fileName);
+                      final publicPath = await DownloadService.exportToPublicStorage(_localPath!, widget.title);
                       if (publicPath != null) {
                         _showSnackBar("Saved to Downloads folder!");
                       } else {
