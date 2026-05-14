@@ -94,45 +94,66 @@ class DownloadService {
 
   static Future<String?> exportToPublicStorage(String localPath, String fileName) async {
     try {
+      final localFile = File(localPath);
+      if (!await localFile.exists()) {
+        debugPrint("Local file does not exist at $localPath");
+        return null;
+      }
+
       if (Platform.isAndroid) {
-        // Request storage permissions for Android
-        if (await Permission.storage.request().isGranted || 
-            await Permission.manageExternalStorage.request().isGranted) {
-          // Permission granted
-        } else {
-          debugPrint("Storage permission denied");
+        // Request both storage and media permissions for maximum compatibility
+        Map<Permission, PermissionStatus> statuses = await [
+          Permission.storage,
+          Permission.manageExternalStorage,
+        ].request();
+        
+        if (statuses[Permission.storage] != PermissionStatus.granted && 
+            statuses[Permission.manageExternalStorage] != PermissionStatus.granted) {
+          debugPrint("Storage permissions denied");
           return null;
         }
       }
 
       Directory? publicDir;
       if (Platform.isAndroid) {
-        publicDir = Directory('/storage/emulated/0/Download');
-        if (!await publicDir.exists()) {
-          // Try to create it or fallback
-          try {
-            await publicDir.create(recursive: true);
-          } catch (e) {
-            publicDir = await getExternalStorageDirectory();
+        // Try common Download paths
+        List<String> pathsToTry = [
+          '/storage/emulated/0/Download',
+          '/storage/emulated/0/Downloads',
+          '/sdcard/Download',
+        ];
+
+        for (String path in pathsToTry) {
+          final dir = Directory(path);
+          if (await dir.exists()) {
+            publicDir = dir;
+            break;
           }
+        }
+
+        if (publicDir == null) {
+          // Fallback to getExternalStorageDirectory if common paths fail
+          publicDir = await getExternalStorageDirectory();
         }
       } else if (Platform.isWindows || Platform.isMacOS) {
         publicDir = await getDownloadsDirectory();
       }
 
       if (publicDir == null) {
-        publicDir = await getExternalStorageDirectory();
+        publicDir = await getApplicationDocumentsDirectory();
       }
-
-      if (publicDir == null) return null;
 
       final publicFilePath = p.join(publicDir.path, fileName);
-      final localFile = File(localPath);
       
-      if (await localFile.exists()) {
+      // Use copy or readAsBytes/writeAsBytes as a fallback
+      try {
         await localFile.copy(publicFilePath);
-        return publicFilePath;
+      } catch (e) {
+        final bytes = await localFile.readAsBytes();
+        await File(publicFilePath).writeAsBytes(bytes);
       }
+      
+      return publicFilePath;
     } catch (e) {
       debugPrint("Export error: $e");
     }
