@@ -110,12 +110,6 @@ class DownloadService {
         // Aggressive permission request
         await Permission.storage.request();
         await Permission.manageExternalStorage.request();
-        
-        final status = await Permission.manageExternalStorage.status;
-        if (!status.isGranted) {
-          // If still not granted, try one more time or redirect to settings
-          await openAppSettings();
-        }
       }
 
       Directory? publicDir;
