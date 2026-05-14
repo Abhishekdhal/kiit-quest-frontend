@@ -57,6 +57,9 @@ class DownloadService {
     required Function(double) onProgress,
   }) async {
     try {
+      // Even for private storage, some devices behave better with basic permissions
+      await [Permission.storage].request();
+
       final directory = await getApplicationDocumentsDirectory();
       final fileName = getFileName(title, originalUrl ?? url);
       final filePath = p.join(directory.path, fileName);
@@ -75,22 +78,25 @@ class DownloadService {
             onProgress(received / total);
           }
         },
+        options: Options(
+          sendTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
       );
 
       if (response.statusCode == 200) {
-        // Double check file exists and has content
         final file = File(filePath);
         if (await file.exists() && await file.length() > 100) {
           return filePath;
         }
       }
+      debugPrint("Download failed with status: ${response.statusCode}");
       return null;
     } catch (e) {
-      debugPrint("Download error: $e");
+      debugPrint("Download error details: $e");
       return null;
     }
   }
-
 
   static Future<String?> exportToPublicStorage(String localPath, String fileName) async {
     try {
@@ -101,22 +107,19 @@ class DownloadService {
       }
 
       if (Platform.isAndroid) {
-        // Request both storage and media permissions for maximum compatibility
-        Map<Permission, PermissionStatus> statuses = await [
-          Permission.storage,
-          Permission.manageExternalStorage,
-        ].request();
+        // Aggressive permission request
+        await Permission.storage.request();
+        await Permission.manageExternalStorage.request();
         
-        if (statuses[Permission.storage] != PermissionStatus.granted && 
-            statuses[Permission.manageExternalStorage] != PermissionStatus.granted) {
-          debugPrint("Storage permissions denied");
-          return null;
+        final status = await Permission.manageExternalStorage.status;
+        if (!status.isGranted) {
+          // If still not granted, try one more time or redirect to settings
+          await openAppSettings();
         }
       }
 
       Directory? publicDir;
       if (Platform.isAndroid) {
-        // Try common Download paths
         List<String> pathsToTry = [
           '/storage/emulated/0/Download',
           '/storage/emulated/0/Downloads',
@@ -130,13 +133,12 @@ class DownloadService {
             break;
           }
         }
-
-        if (publicDir == null) {
-          // Fallback to getExternalStorageDirectory if common paths fail
-          publicDir = await getExternalStorageDirectory();
-        }
       } else if (Platform.isWindows || Platform.isMacOS) {
         publicDir = await getDownloadsDirectory();
+      }
+
+      if (publicDir == null) {
+        publicDir = await getExternalStorageDirectory();
       }
 
       if (publicDir == null) {
@@ -145,7 +147,6 @@ class DownloadService {
 
       final publicFilePath = p.join(publicDir.path, fileName);
       
-      // Use copy or readAsBytes/writeAsBytes as a fallback
       try {
         await localFile.copy(publicFilePath);
       } catch (e) {
@@ -155,7 +156,7 @@ class DownloadService {
       
       return publicFilePath;
     } catch (e) {
-      debugPrint("Export error: $e");
+      debugPrint("Export error details: $e");
     }
     return null;
   }
