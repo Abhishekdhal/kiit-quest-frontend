@@ -139,7 +139,8 @@ class DownloadService {
         publicDir = await getApplicationDocumentsDirectory();
       }
 
-      final publicFilePath = p.join(publicDir.path, fileName);
+      final publicFileName = title.replaceAll(RegExp(r'[^\w\s]+'), '_').replaceAll(' ', '_') + ".pdf";
+      final publicFilePath = p.join(publicDir.path, publicFileName);
       
       try {
         await localFile.copy(publicFilePath);
