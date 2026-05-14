@@ -284,7 +284,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                         });
                                       },
                                       onDocumentLoadFailed: (details) {
-                                        _showSnackBar("Error loading PDF: ${details.description}");
+                                        // Silent failure for network fallback or minor metadata issues
                                       },
                                       onPageChanged: (details) {
                                         setState(() {
