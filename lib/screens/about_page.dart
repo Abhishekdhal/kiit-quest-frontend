@@ -10,13 +10,15 @@ class AboutPage extends StatelessWidget {
       path: 'kiitquest@gmail.com',
       queryParameters: {
         'subject': 'Support/Feedback for KIIT QUEST',
-        'body': 'Hi Abhishek,\n\nI wanted to reach out regarding...'
+        'body': 'Hi KIIT Quest Team,\n\nI wanted to reach out regarding...'
       },
     );
 
+    final String url = emailLaunchUri.toString().replaceAll('+', '%20');
+
     try {
-      if (!await launchUrl(emailLaunchUri, mode: LaunchMode.externalApplication)) {
-        throw 'Could not launch $emailLaunchUri';
+      if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) {
+        throw 'Could not launch $url';
       }
     } catch (e) {
       // Fallback for some android versions

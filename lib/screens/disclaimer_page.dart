@@ -10,12 +10,14 @@ class DisclaimerPage extends StatelessWidget {
       path: 'kiitquest@gmail.com',
       queryParameters: {
         'subject': 'Inquiry regarding KIIT QUEST Disclaimer',
-        'body': 'Hi Abhishek,\n\nI have a query regarding the disclaimer...'
+        'body': 'Hi KIIT Quest Team,\n\nI have a query regarding the disclaimer...'
       },
     );
 
+    final String url = emailLaunchUri.toString().replaceAll('+', '%20');
+
     try {
-      await launchUrl(emailLaunchUri, mode: LaunchMode.externalApplication);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
       debugPrint("Could not launch email: $e");
     }

@@ -10,12 +10,14 @@ class PrivacyPolicyPage extends StatelessWidget {
       path: 'kiitquest@gmail.com',
       queryParameters: {
         'subject': 'Query Regarding KIIT QUEST Privacy Policy',
-        'body': 'Hello Abhishek,\n\nI have a question about the privacy policy...'
+        'body': 'Hi KIIT Quest Team,\n\nI have a question about the privacy policy...'
       },
     );
 
+    final String url = emailLaunchUri.toString().replaceAll('+', '%20');
+
     try {
-      await launchUrl(emailLaunchUri, mode: LaunchMode.externalApplication);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
       debugPrint("Could not launch email: $e");
     }
