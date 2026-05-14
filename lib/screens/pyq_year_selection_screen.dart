@@ -74,17 +74,6 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
     }
   }
 
-  void _onTypeChanged(SubjectProvider provider, String type) {
-    if (_selectedType == type) return;
-    setState(() {
-      _selectedType = type;
-      _downloadedYears.clear();
-      _downloadProgress.clear();
-    });
-    provider.fetchYears(widget.subject.id, type: type).then((_) {
-      if (mounted) _checkDownloadedFiles();
-    });
-  }
 
   Future<void> _downloadYear(SubjectProvider provider, String year) async {
     setState(() => _downloadProgress[year] = 0.001);
@@ -190,8 +179,30 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
           ),
           body: Column(
             children: [
-              _buildFilterSection(),
-              const Divider(height: 1),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: primaryPurple.withAlpha(10),
+                  border: Border(
+                    bottom: BorderSide(color: primaryPurple.withAlpha(20)),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, color: primaryPurple, size: 18),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Showing $_selectedType Question Papers',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: primaryPurple,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
               Expanded(
                 child: Consumer<SubjectProvider>(
@@ -233,48 +244,6 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
     );
   }
 
-  Widget _buildFilterSection() {
-    final provider = Provider.of<SubjectProvider>(context, listen: false);
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Select Exam Type",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: ['Endsem', 'Midsem'].map((type) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: ChoiceChip(
-                  label: Text(type),
-                  selected: _selectedType == type,
-                  selectedColor: primaryPurple.withAlpha(20),
-                  checkmarkColor: primaryPurple,
-                  labelStyle: TextStyle(
-                    color: _selectedType == type ? primaryPurple : Colors.black,
-                    fontWeight: _selectedType == type
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
-                  onSelected: (bool selected) {
-                    if (selected) {
-                      _onTypeChanged(provider, type);
-                    }
-                  },
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildYearCard(SubjectProvider provider, String year) {
     final bool isDownloading = _downloadProgress.containsKey(year);
