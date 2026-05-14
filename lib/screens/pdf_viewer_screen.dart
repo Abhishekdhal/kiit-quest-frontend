@@ -269,64 +269,25 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                         });
                                       },
                                     )
-                                  : Center(
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.auto_stories_rounded,
-                                            size: 80,
-                                            color: primaryPurple.withAlpha(60),
-                                          ),
-                                          const SizedBox(height: 32),
-                                          const Text(
-                                            "Downloading for better experience...",
-                                            style: TextStyle(color: Colors.white70, fontSize: 16),
-                                          ),
-                                          const SizedBox(height: 24),
-                                          SizedBox(
-                                            width: 200,
-                                            child: ValueListenableBuilder<double>(
-                                              valueListenable: _downloadProgressNotifier,
-                                              builder: (context, progress, child) {
-                                                return Column(
-                                                  children: [
-                                                    ClipRRect(
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      child: LinearProgressIndicator(
-                                                        value: progress > 0 ? progress : null,
-                                                        backgroundColor: Colors.white10,
-                                                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
-                                                        minHeight: 8,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 12),
-                                                    Text(
-                                                      "${(progress * 100).toInt()}%",
-                                                      style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                          const SizedBox(height: 32),
-                                          if (!_isDownloading)
-                                            ElevatedButton.icon(
-                                              onPressed: _downloadFile,
-                                              icon: const Icon(Icons.chrome_reader_mode_rounded),
-                                              label: const Text("OPEN PDF"),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.amber,
-                                                foregroundColor: Colors.black,
-                                                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
+                                  : SfPdfViewer.network(
+                                      processedUrl,
+                                      controller: _pdfController,
+                                      pageLayoutMode: PdfPageLayoutMode.continuous,
+                                      enableDoubleTapZooming: true,
+                                      onDocumentLoaded: (details) {
+                                        setState(() {
+                                          _totalPages = details.document.pages.count;
+                                        });
+                                      },
+                                      onDocumentLoadFailed: (details) {
+                                        _showSnackBar("Error loading PDF: ${details.description}");
+                                      },
+                                      onPageChanged: (details) {
+                                        setState(() {
+                                          _currentPage = details.newPageNumber;
+                                        });
+                                      },
                                     ),
-                        ),
                         ),
 
                         Positioned(
