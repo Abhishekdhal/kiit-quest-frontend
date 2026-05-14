@@ -9,14 +9,8 @@ class DownloadService {
   static final Dio _dio = Dio();
 
   static String getFileName(String title, String url) {
-    // Sanitize title
-    String sanitizedTitle = title.replaceAll(RegExp(r'[^\w\s]+'), '_').replaceAll(' ', '_');
-    
-    // Extract a stable unique ID from the URL (like Google Drive ID)
-    // Or just use a simple hash-like string that is stable
     String uniqueId = _getStableId(url);
-    
-    return "${sanitizedTitle}_$uniqueId.pdf";
+    return "pdf_$uniqueId.pdf";
   }
 
   static String _getStableId(String url) {

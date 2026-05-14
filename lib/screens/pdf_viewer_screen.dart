@@ -249,9 +249,10 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                     child: const Text('Open PDF in New Tab'),
                                   ),
                                 )
-                              : _isLocalFile && _localPath != null
+                              : _isLocalFile && _localPath != null && File(_localPath!).existsSync()
                                   ? SfPdfViewer.file(
                                       File(_localPath!),
+                                      key: Key(_localPath!), // Force rebuild when path is set
                                       controller: _pdfController,
                                       pageLayoutMode: PdfPageLayoutMode.continuous,
                                       enableDoubleTapZooming: true,
@@ -261,7 +262,11 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                         });
                                       },
                                       onDocumentLoadFailed: (details) {
-                                        _showSnackBar("Error loading PDF: ${details.description}");
+                                        // FALLBACK: If local file fails, try network
+                                        setState(() {
+                                          _isLocalFile = false;
+                                        });
+                                        _showSnackBar("Loading from network (Local file error)");
                                       },
                                       onPageChanged: (details) {
                                         setState(() {
@@ -271,6 +276,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                     )
                                   : SfPdfViewer.network(
                                       processedUrl,
+                                      key: Key(processedUrl),
                                       controller: _pdfController,
                                       pageLayoutMode: PdfPageLayoutMode.continuous,
                                       enableDoubleTapZooming: true,
