@@ -22,12 +22,20 @@ class ApiService {
 
   String _parseError(http.Response response) {
     print("DEBUG: Raw Server Body: ${response.body}");
+    if (response.statusCode >= 500) {
+      return 'Server is busy, please try again later.';
+    }
     try {
       final errorBody = jsonDecode(response.body);
-      return errorBody['message']?.toString() ??
-          'Error: ${response.statusCode}';
+      String message = errorBody['message']?.toString() ?? 'Something went wrong.';
+      
+      // Mask specific technical terms
+      if (message.contains('JWTErr') || message.contains('Token')) {
+        return 'Session expired. Please login again.';
+      }
+      return message;
     } catch (e) {
-      return 'Request failed: ${response.statusCode}';
+      return 'Request failed. Please try again.';
     }
   }
 

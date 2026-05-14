@@ -106,7 +106,7 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
       }
     } catch (e) {
       setState(() => _downloadProgress.remove(year));
-      _showError("Failed to download $year paper.");
+      _showError("Please check your internet connection.");
     }
   }
 
@@ -137,7 +137,7 @@ class _PyqYearSelectionScreenState extends State<PyqYearSelectionScreen> {
         );
       }
     } catch (e) {
-      _showError('Failed to load paper. Please try again.');
+      _showError('Server is busy or check your internet.');
     } finally {
       if (mounted) setState(() => _isFetchingUrl = false);
     }

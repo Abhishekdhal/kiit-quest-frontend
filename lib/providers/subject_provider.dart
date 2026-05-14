@@ -151,7 +151,7 @@ class SubjectProvider extends ChangeNotifier {
       if (cachedUrl != null && cachedUrl is String) {
         _fileUrl = cachedUrl;
       } else {
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage = "Kindly download this paper first for offline access.";
       }
     }
     notifyListeners();
