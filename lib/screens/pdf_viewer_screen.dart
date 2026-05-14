@@ -262,11 +262,10 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                                         });
                                       },
                                       onDocumentLoadFailed: (details) {
-                                        // FALLBACK: If local file fails, try network
+                                        // FALLBACK: If local file fails, try network silently
                                         setState(() {
                                           _isLocalFile = false;
                                         });
-                                        _showSnackBar("Loading from network (Local file error)");
                                       },
                                       onPageChanged: (details) {
                                         setState(() {
