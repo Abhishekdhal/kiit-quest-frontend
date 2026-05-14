@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DisclaimerPage extends StatelessWidget {
   const DisclaimerPage({super.key});
+
+  Future<void> _launchEmail() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: 'kiitquest@gmail.com',
+      queryParameters: {
+        'subject': 'Inquiry regarding KIIT QUEST Disclaimer',
+        'body': 'Hi Abhishek,\n\nI have a query regarding the disclaimer...'
+      },
+    );
+
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(emailLaunchUri);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -9,7 +25,7 @@ class DisclaimerPage extends StatelessWidget {
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         title: const Text("Disclaimer"),
-        backgroundColor: const Color(0xFF3949AB), 
+        backgroundColor: const Color(0xFF3949AB),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -21,7 +37,6 @@ class DisclaimerPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -62,8 +77,7 @@ class DisclaimerPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              
-              
+
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -89,9 +103,7 @@ class DisclaimerPage extends StatelessWidget {
                           letterSpacing: 0.2,
                         ),
                         children: [
-                          const TextSpan(
-                            text: "KIIT Quest is an ",
-                          ),
+                          const TextSpan(text: "KIIT Quest is an "),
                           const TextSpan(
                             text: "independent student-run initiative ",
                             style: TextStyle(
@@ -99,9 +111,7 @@ class DisclaimerPage extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const TextSpan(
-                            text: "developed by ",
-                          ),
+                          const TextSpan(text: "developed by "),
                           const TextSpan(
                             text: "Abhishek Dhal",
                             style: TextStyle(
@@ -109,9 +119,7 @@ class DisclaimerPage extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const TextSpan(
-                            text: " and is ",
-                          ),
+                          const TextSpan(text: " and is "),
                           const TextSpan(
                             text: "not officially affiliated",
                             style: TextStyle(
@@ -119,9 +127,7 @@ class DisclaimerPage extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const TextSpan(
-                            text: " with KIIT University.",
-                          ),
+                          const TextSpan(text: " with KIIT University."),
                         ],
                       ),
                     ),
@@ -129,7 +135,7 @@ class DisclaimerPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8EAF6), 
+                        color: const Color(0xFFE8EAF6),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: const Color(0xFF3949AB).withOpacity(0.3),
@@ -168,7 +174,10 @@ class DisclaimerPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.orange.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -196,8 +205,7 @@ class DisclaimerPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              
-              
+
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -239,19 +247,20 @@ class DisclaimerPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     const Text(
                       "For queries, contact:",
-                      style: TextStyle(
-                        color: Color(0xFF757575),
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Color(0xFF757575), fontSize: 14),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      "kiitquest@gmail.com",
-                      style: TextStyle(
-                        color: Color(0xFF3949AB),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.3,
+                    GestureDetector(
+                      onTap: _launchEmail,
+                      child: const Text(
+                        "kiitquest@gmail.com",
+                        style: TextStyle(
+                          color: Color(0xFF3949AB),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.3,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ],

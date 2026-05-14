@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
+
+  Future<void> _launchEmail() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: 'kiitquest@gmail.com',
+      queryParameters: {
+        'subject': 'Query Regarding KIIT QUEST Privacy Policy',
+        'body': 'Hello Abhishek,\n\nI have a question about the privacy policy...'
+      },
+    );
+
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(emailLaunchUri);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +49,12 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 16),
             _buildIntroduction(),
             const SizedBox(height: 24),
-            
+
             _buildSection(
               '1. Purpose and Data Minimization',
               'KIIT Quest is an educational platform designed for students. We follow a strict data minimization policy, collecting only the information necessary to provide tailored academic resources and secure account access.',
             ),
-            
+
             const SizedBox(height: 20),
             _buildSection(
               '2. Information We Collect',
@@ -58,7 +74,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 20),
             _buildSection(
               '3. Data Usage & Storage',
@@ -89,16 +105,27 @@ class PrivacyPolicyPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text(
                   'How to Delete:',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
                 ),
                 const Text(
                   'Navigate to Profile > Delete Account. Upon confirmation, your Name, Phone Number, Email, and all Academic details are immediately and permanently wiped from our MongoDB servers.',
-                  style: TextStyle(fontSize: 15, color: Colors.black87, height: 1.5),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.black87,
+                    height: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Note: This action is irreversible and all saved progress will be lost.',
-                  style: TextStyle(fontSize: 14, color: Colors.redAccent, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -193,13 +220,14 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               content,
-              style: const TextStyle(fontSize: 15, color: Colors.black87, height: 1.6),
+              style: const TextStyle(
+                fontSize: 15,
+                color: Colors.black87,
+                height: 1.6,
+              ),
             ),
           ],
-          if (children != null) ...[
-            const SizedBox(height: 12),
-            ...children,
-          ],
+          if (children != null) ...[const SizedBox(height: 12), ...children],
         ],
       ),
     );
@@ -219,7 +247,11 @@ class PrivacyPolicyPage extends StatelessWidget {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(fontSize: 15, color: Colors.black87, height: 1.5),
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.black87,
+                  height: 1.5,
+                ),
                 children: [
                   TextSpan(
                     text: '$title ',
@@ -278,12 +310,16 @@ class PrivacyPolicyPage extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
         const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 15,
-            color: isEmail ? const Color(0xFF2980b9) : Colors.black87,
-            decoration: isEmail ? TextDecoration.underline : null,
+        GestureDetector(
+          onTap: isEmail ? _launchEmail : null,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              color: isEmail ? const Color(0xFF2980b9) : Colors.black87,
+              decoration: isEmail ? TextDecoration.underline : null,
+              fontWeight: isEmail ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
       ],

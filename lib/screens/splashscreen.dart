@@ -73,9 +73,7 @@ class _SplashScreenState extends State<SplashScreen>
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => const HomePage(),
-          ),
+          MaterialPageRoute(builder: (_) => const HomePage()),
         );
       } else {
         Navigator.pushReplacement(
@@ -121,7 +119,6 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            
             ...List.generate(15, (index) {
               return Positioned(
                 top: (index * 73.0) % MediaQuery.of(context).size.height,
@@ -140,7 +137,6 @@ class _SplashScreenState extends State<SplashScreen>
               );
             }),
 
-            
             Positioned(
               top: -50,
               right: -50,
@@ -173,14 +169,12 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
 
-            
             Center(
               child: FadeTransition(
                 opacity: _fadeAnimation,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    
                     AnimatedBuilder(
                       animation: _controller,
                       builder: (context, child) {
@@ -201,7 +195,9 @@ class _SplashScreenState extends State<SplashScreen>
                                     offset: const Offset(0, 15),
                                   ),
                                   BoxShadow(
-                                    color: const Color(0xFF5e35b1).withAlpha(102),
+                                    color: const Color(
+                                      0xFF5e35b1,
+                                    ).withAlpha(102),
                                     blurRadius: 40,
                                     spreadRadius: 5,
                                   ),
@@ -214,7 +210,6 @@ class _SplashScreenState extends State<SplashScreen>
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  
                                   Container(
                                     margin: const EdgeInsets.all(15),
                                     decoration: BoxDecoration(
@@ -229,7 +224,7 @@ class _SplashScreenState extends State<SplashScreen>
                                       ),
                                     ),
                                   ),
-                                  
+
                                   const Icon(
                                     Icons.school_rounded,
                                     size: 90,
@@ -245,7 +240,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 40),
 
-                    
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
                         colors: [
@@ -274,7 +268,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 15),
 
-                    
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -304,7 +297,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 10),
 
-                    
                     Text(
                       'Your Exam Preparation Partner',
                       style: TextStyle(
@@ -317,7 +309,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 60),
 
-                    
                     SizedBox(
                       width: 240,
                       child: Column(
@@ -357,33 +348,29 @@ class _SplashScreenState extends State<SplashScreen>
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
 
-            
-            Positioned(
-              bottom: 30,
-              left: 0,
-              right: 0,
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline,
-                      size: 20,
-                      color: Colors.white.withAlpha(153),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Study Smart, Score Better',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white.withAlpha(153),
-                        letterSpacing: 1,
+                    const SizedBox(height: 40),
+
+                    FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.lightbulb_outline,
+                            size: 20,
+                            color: Colors.white.withAlpha(153),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Study Smart, Score Better',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withAlpha(153),
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

@@ -1,4 +1,3 @@
-
 class User {
   final String id;
   final String name;
@@ -7,7 +6,7 @@ class User {
   final String branch;
   final String semester;
   final String phone;
-  final String? role; 
+  final String? role;
   final String? profilePictureUrl;
 
   User({
@@ -31,7 +30,7 @@ class User {
       branch: (json['branch'] ?? '').toString(),
       semester: (json['semester'] ?? '').toString(),
       phone: (json['phone'] ?? '').toString(),
-      role: json['role']?.toString(), 
+      role: json['role']?.toString(),
       profilePictureUrl: json['profilePictureUrl']?.toString(),
     );
   }
@@ -51,13 +50,12 @@ class User {
   }
 }
 
-
 class CommunityPost {
   final String id;
   final String authorName;
   final String content;
   final int likesCount;
-  final List<String> likedBy; 
+  final List<String> likedBy;
   final DateTime createdAt;
 
   CommunityPost({
@@ -75,14 +73,15 @@ class CommunityPost {
       authorName: (json['authorName'] ?? 'Admin').toString(),
       content: (json['content'] ?? '').toString(),
       likesCount: json['likesCount'] ?? 0,
-      likedBy: List<String>.from(json['likedBy'] ?? []), 
-      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      likedBy: List<String>.from(json['likedBy'] ?? []),
+      createdAt: DateTime.parse(
+        json['createdAt'] ?? DateTime.now().toIso8601String(),
+      ),
     );
   }
 
   bool isLikedByUser(String userId) => likedBy.contains(userId);
 }
-
 
 class Subject {
   final String id;
@@ -97,6 +96,13 @@ class Subject {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+    };
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -105,7 +111,6 @@ class Subject {
   @override
   int get hashCode => id.hashCode;
 }
-
 
 class Year {
   final String year;
@@ -132,7 +137,6 @@ class Year {
   int get hashCode => year.hashCode ^ semester.hashCode;
 }
 
-
 class Pyq {
   final String id;
   final String subjectId;
@@ -156,12 +160,10 @@ class Pyq {
   }
 }
 
-
-
 class StudyMaterial {
   final String id;
   final String title;
-  final String category; 
+  final String category;
   final String fileUrl;
   final String subjectName;
   final String subjectId;
@@ -185,163 +187,15 @@ class StudyMaterial {
       subjectId: (json['subjectId'] ?? '').toString(),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'category': category,
+      'fileUrl': fileUrl,
+      'subjectName': subjectName,
+      'subjectId': subjectId,
+    };
+  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -12,7 +12,8 @@ class CommunityPage extends StatefulWidget {
   State<CommunityPage> createState() => _CommunityPageState();
 }
 
-class _CommunityPageState extends State<CommunityPage> with SingleTickerProviderStateMixin {
+class _CommunityPageState extends State<CommunityPage>
+    with SingleTickerProviderStateMixin {
   final ApiService _apiService = ApiService();
   List<CommunityPost> _posts = [];
   bool _isLoading = true;
@@ -39,17 +40,39 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
 
   Future<void> _loadPosts() async {
     setState(() => _isLoading = true);
+    const cacheKey = 'community_posts';
+    
     try {
       final posts = await _apiService.fetchAllPosts();
       setState(() {
         _posts = posts;
         _isLoading = false;
       });
+      // Cache the posts (convert objects to maps)
+      final postsJson = posts.map((p) => {
+        '_id': p.id,
+        'authorName': p.authorName,
+        'content': p.content,
+        'likesCount': p.likesCount,
+        'likedBy': p.likedBy,
+        'createdAt': p.createdAt.toIso8601String(),
+      }).toList();
+      await _apiService.storeCache(cacheKey, postsJson);
       _animationController.forward(from: 0.0);
     } catch (e) {
-      setState(() => _isLoading = false);
-      if (mounted) {
-        _showSnackBar('Error loading posts: $e', isError: true);
+      // Try to load from cache on error (offline)
+      final cachedData = await _apiService.getCache(cacheKey);
+      if (cachedData != null && cachedData is List) {
+        setState(() {
+          _posts = cachedData.map((json) => CommunityPost.fromJson(Map<String, dynamic>.from(json))).toList();
+          _isLoading = false;
+        });
+        _animationController.forward(from: 0.0);
+      } else {
+        setState(() => _isLoading = false);
+        if (mounted) {
+          _showSnackBar('Error loading posts: $e', isError: true);
+        }
       }
     }
   }
@@ -60,7 +83,6 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
 
     if (userId.isEmpty) return;
 
-    
     setState(() {
       if (post.isLikedByUser(userId)) {
         post.likedBy.remove(userId);
@@ -72,7 +94,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
     try {
       await _apiService.togglePostLike(post.id);
     } catch (e) {
-      _loadPosts(); 
+      _loadPosts();
       _showSnackBar('Failed to update like', isError: true);
     }
   }
@@ -80,7 +102,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
   void _showCreatePostDialog() {
     final TextEditingController controller = TextEditingController();
     Provider.of<UserProvider>(context, listen: false);
-    
+
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -92,10 +114,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF5e35b1),
-                Color(0xFF7e57c2),
-              ],
+              colors: [Color(0xFF5e35b1), Color(0xFF7e57c2)],
             ),
           ),
           child: Column(
@@ -109,7 +128,11 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                       color: Colors.white.withAlpha(20),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.campaign, color: Colors.white, size: 28),
+                    child: const Icon(
+                      Icons.campaign,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -136,7 +159,8 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                   autofocus: true,
                   style: const TextStyle(fontSize: 15),
                   decoration: InputDecoration(
-                    hintText: "Share updates, announcements, or important information with students...",
+                    hintText:
+                        "Share updates, announcements, or important information with students...",
                     hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -165,7 +189,10 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                       backgroundColor: Colors.white,
                       foregroundColor: const Color(0xFF5e35b1),
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -176,7 +203,10 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                           await _apiService.createPost(controller.text.trim());
                           if (mounted) {
                             Navigator.pop(context);
-                            _showSnackBar('Announcement posted successfully!', isError: false);
+                            _showSnackBar(
+                              'Announcement posted successfully!',
+                              isError: false,
+                            );
                           }
                           _loadPosts();
                         } catch (e) {
@@ -188,7 +218,10 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                       children: [
                         Icon(Icons.send, size: 18),
                         SizedBox(width: 8),
-                        Text('Post', style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          'Post',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ),
@@ -214,12 +247,17 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
-        backgroundColor: isError ? const Color(0xFFd32f2f) : const Color(0xFF5e35b1),
+        backgroundColor: isError
+            ? const Color(0xFFd32f2f)
+            : const Color(0xFF5e35b1),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -233,7 +271,7 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
     final difference = now.difference(dateTime);
 
     if (difference.inDays > 7) {
-      return DateFormat('MM, DD, YYYY').format(dateTime);
+      return DateFormat('MMM d, yyyy').format(dateTime);
     } else if (difference.inDays > 0) {
       return '${difference.inDays}d ago';
     } else if (difference.inHours > 0) {
@@ -261,7 +299,6 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
       backgroundColor: const Color(0xFFf5f5f5),
       body: CustomScrollView(
         slivers: [
-          
           SliverAppBar(
             expandedHeight: 140,
             floating: false,
@@ -295,7 +332,11 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
                                 color: Colors.white.withAlpha(20),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.forum, color: Colors.white, size: 28),
+                              child: const Icon(
+                                Icons.forum,
+                                color: Colors.white,
+                                size: 28,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             const Expanded(
@@ -340,312 +381,362 @@ class _CommunityPageState extends State<CommunityPage> with SingleTickerProvider
             ],
           ),
 
-          
           _isLoading
               ? const SliverFillRemaining(
                   child: Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF5e35b1)),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color(0xFF5e35b1),
+                      ),
                     ),
                   ),
                 )
               : _posts.isEmpty
-                  ? SliverFillRemaining(
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF5e35b1).withAlpha(10),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.announcement_outlined,
-                                size: 64,
-                                color: Color(0xFF5e35b1),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            const Text(
-                              'No Announcements Yet',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF5e35b1),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Check back later for updates!',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
+              ? SliverFillRemaining(
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF5e35b1).withAlpha(10),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.announcement_outlined,
+                            size: 64,
+                            color: Color(0xFF5e35b1),
+                          ),
                         ),
-                      ),
-                    )
-                  : SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final post = _posts[index];
-                            final isLiked = post.isLikedByUser(currentUserId);
+                        const SizedBox(height: 20),
+                        const Text(
+                          'No Announcements Yet',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF5e35b1),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Check back later for updates!',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final post = _posts[index];
+                      final isLiked = post.isLikedByUser(currentUserId);
 
-                            return FadeTransition(
-                              opacity: _fadeAnimation,
-                              child: TweenAnimationBuilder(
-                                duration: Duration(milliseconds: 300 + (index * 100)),
-                                tween: Tween<double>(begin: 0.0, end: 1.0),
-                                builder: (context, double value, child) {
-                                  return Transform.translate(
-                                    offset: Offset(0, 20 * (1 - value)),
-                                    child: Opacity(
-                                      opacity: value,
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                            color: Colors.black.withAlpha(50),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(20),
-                                      onTap: () {}, 
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(20.0),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            
-                                            Row(
-                                              children: [
-                                                Container(
-                                                  width: 50,
-                                                  height: 50,
-                                                  decoration: BoxDecoration(
-                                                    gradient: const LinearGradient(
-                                                      colors: [
-                                                        Color(0xFF5e35b1),
-                                                        Color(0xFF7e57c2),
-                                                      ],
-                                                    ),
-                                                    borderRadius: BorderRadius.circular(14),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: const Color(0xFF5e35b1).withAlpha(30),
-                                                        blurRadius: 8,
-                                                        offset: const Offset(0, 4),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: const Icon(
-                                                    Icons.admin_panel_settings_rounded,
-                                                    color: Colors.white,
-                                                    size: 26,
-                                                  ),
+                      return FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: TweenAnimationBuilder(
+                          duration: Duration(milliseconds: 300 + (index * 100)),
+                          tween: Tween<double>(begin: 0.0, end: 1.0),
+                          builder: (context, double value, child) {
+                            return Transform.translate(
+                              offset: Offset(0, 20 * (1 - value)),
+                              child: Opacity(opacity: value, child: child),
+                            );
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withAlpha(50),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: () {},
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 50,
+                                            height: 50,
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  Color(0xFF5e35b1),
+                                                  Color(0xFF7e57c2),
+                                                ],
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: const Color(
+                                                    0xFF5e35b1,
+                                                  ).withAlpha(30),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 4),
                                                 ),
-                                                const SizedBox(width: 12),
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Text(
-                                                            post.authorName,
-                                                            style: const TextStyle(
-                                                              fontWeight: FontWeight.bold,
-                                                              fontSize: 16,
-                                                              color: Color(0xFF1a237e),
-                                                            ),
+                                              ],
+                                            ),
+                                            child: const Icon(
+                                              Icons
+                                                  .admin_panel_settings_rounded,
+                                              color: Colors.white,
+                                              size: 26,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        post.authorName,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 16,
+                                                          color: Color(
+                                                            0xFF1a237e,
                                                           ),
-                                                          const SizedBox(width: 6),
-                                                          Container(
-                                                            padding: const EdgeInsets.symmetric(
-                                                              horizontal: 8,
-                                                              vertical: 3,
-                                                            ),
-                                                            decoration: BoxDecoration(
-                                                              gradient: const LinearGradient(
-                                                                colors: [
-                                                                  Color(0xFF5e35b1),
-                                                                  Color(0xFF7e57c2),
-                                                                ],
-                                                              ),
-                                                              borderRadius: BorderRadius.circular(6),
-                                                            ),
-                                                            child: const Text(
-                                                              'ADMIN',
-                                                              style: TextStyle(
-                                                                fontSize: 10,
-                                                                fontWeight: FontWeight.bold,
-                                                                color: Colors.white,
-                                                                letterSpacing: 0.5,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(height: 2),
-                                                      const Text(
-                                                        'KIIT QUEST Admin',
-                                                        style: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Color(0xFF5e35b1),
-                                                          fontWeight: FontWeight.w500,
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                    vertical: 6,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(0xFFf3e5f5),
-                                                    borderRadius: BorderRadius.circular(8),
-                                                  ),
-                                                  child: Text(
-                                                    _getTimeAgo(post.createdAt),
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Color(0xFF5e35b1),
-                                                      fontWeight: FontWeight.w500,
                                                     ),
+                                                    const SizedBox(width: 6),
+                                                    Container(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 3,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        gradient:
+                                                            const LinearGradient(
+                                                              colors: [
+                                                                Color(
+                                                                  0xFF5e35b1,
+                                                                ),
+                                                                Color(
+                                                                  0xFF7e57c2,
+                                                                ),
+                                                              ],
+                                                            ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              6,
+                                                            ),
+                                                      ),
+                                                      child: const Text(
+                                                        'ADMIN',
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: Colors.white,
+                                                          letterSpacing: 0.5,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 2),
+                                                const Text(
+                                                  'KIIT QUEST Admin',
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    color: Color(0xFF5e35b1),
+                                                    fontWeight: FontWeight.w500,
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 16),
-
-                                            
-                                            Container(
-                                              width: double.infinity,
-                                              padding: const EdgeInsets.all(16),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFf9f9f9),
-                                                borderRadius: BorderRadius.circular(12),
-                                                border: Border.all(
-                                                  color: const Color(0xFFe1bee7).withAlpha(50),
-                                                  width: 1,
-                                                ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFf3e5f5),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              _getTimeAgo(post.createdAt),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Color(0xFF5e35b1),
+                                                fontWeight: FontWeight.w500,
                                               ),
-                                              child: Text(
-                                                post.content,
-                                                style: const TextStyle(
-                                                  fontSize: 15,
-                                                  height: 1.5,
-                                                  color: Color(0xFF1a237e),
-                                                  letterSpacing: 0.2,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 16),
+
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFf9f9f9),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color: const Color(
+                                              0xFFe1bee7,
+                                            ).withAlpha(50),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          post.content,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            height: 1.5,
+                                            color: Color(0xFF1a237e),
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              const Color(0xFFf3e5f5),
+                                              const Color(
+                                                0xFFf3e5f5,
+                                              ).withAlpha(50),
+                                            ],
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Material(
+                                              color: Colors.transparent,
+                                              child: InkWell(
+                                                borderRadius:
+                                                    BorderRadius.circular(25),
+                                                onTap: () => _handleLike(post),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.all(
+                                                    8.0,
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      TweenAnimationBuilder(
+                                                        duration:
+                                                            const Duration(
+                                                              milliseconds: 200,
+                                                            ),
+                                                        tween: Tween<double>(
+                                                          begin: 1.0,
+                                                          end: isLiked
+                                                              ? 1.2
+                                                              : 1.0,
+                                                        ),
+                                                        builder:
+                                                            (
+                                                              context,
+                                                              double scale,
+                                                              child,
+                                                            ) {
+                                                              return Transform.scale(
+                                                                scale: scale,
+                                                                child: Icon(
+                                                                  isLiked
+                                                                      ? Icons
+                                                                            .favorite
+                                                                      : Icons
+                                                                            .favorite_border,
+                                                                  color: isLiked
+                                                                      ? Colors
+                                                                            .red
+                                                                      : const Color(
+                                                                          0xFF5e35b1,
+                                                                        ),
+                                                                  size: 24,
+                                                                ),
+                                                              );
+                                                            },
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Text(
+                                                        '${post.likedBy.length}',
+                                                        style: const TextStyle(
+                                                          color: Color(
+                                                            0xFF1a237e,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 16,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(height: 16),
-
-                                            
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 8,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  colors: [
-                                                    const Color(0xFFf3e5f5),
-                                                    const Color(0xFFf3e5f5).withAlpha(50),
-                                                  ],
-                                                ),
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Material(
-                                                    color: Colors.transparent,
-                                                    child: InkWell(
-                                                      borderRadius: BorderRadius.circular(25),
-                                                      onTap: () => _handleLike(post),
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.all(8.0),
-                                                        child: Row(
-                                                          children: [
-                                                            TweenAnimationBuilder(
-                                                              duration: const Duration(milliseconds: 200),
-                                                              tween: Tween<double>(
-                                                                begin: 1.0,
-                                                                end: isLiked ? 1.2 : 1.0,
-                                                              ),
-                                                              builder: (context, double scale, child) {
-                                                                return Transform.scale(
-                                                                  scale: scale,
-                                                                  child: Icon(
-                                                                    isLiked
-                                                                        ? Icons.favorite
-                                                                        : Icons.favorite_border,
-                                                                    color: isLiked
-                                                                        ? Colors.red
-                                                                        : const Color(0xFF5e35b1),
-                                                                    size: 24,
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ),
-                                                            const SizedBox(width: 8),
-                                                            Text(
-                                                              '${post.likedBy.length}',
-                                                              style: const TextStyle(
-                                                                color: Color(0xFF1a237e),
-                                                                fontWeight: FontWeight.bold,
-                                                                fontSize: 16,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  Text(
-                                                    post.likedBy.length == 1 ? 'like' : 'likes',
-                                                    style: TextStyle(
-                                                      color: Colors.grey[600],
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ],
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              post.likedBy.length == 1
+                                                  ? 'like'
+                                                  : 'likes',
+                                              style: TextStyle(
+                                                color: Colors.grey[600],
+                                                fontSize: 14,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ),
-                            );
-                          },
-                          childCount: _posts.length,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }, childCount: _posts.length),
+                  ),
+                ),
         ],
       ),
       floatingActionButton: isAdmin

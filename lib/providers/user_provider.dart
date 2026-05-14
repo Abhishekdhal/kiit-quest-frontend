@@ -10,7 +10,18 @@ class UserProvider with ChangeNotifier {
   User? _user;
   String _errorMessage = '';
 
-  UserProvider({required ApiService apiService}) : _apiService = apiService;
+  UserProvider({required ApiService apiService}) : _apiService = apiService {
+    _loadCachedUser();
+  }
+
+  Future<void> _loadCachedUser() async {
+    final cachedData = await _apiService.getCachedUserProfile();
+    if (cachedData != null) {
+      _user = User.fromJson(cachedData);
+      _state = UserState.success;
+      notifyListeners();
+    }
+  }
 
   UserState get state => _state;
   User? get user => _user;
@@ -22,8 +33,9 @@ class UserProvider with ChangeNotifier {
     notifyListeners();
     try {
       final userData = await _apiService.loginUser(email, password);
-      
+
       _user = User.fromJson(userData);
+      await _apiService.storeUserProfile(userData);
       if (_user!.role != null) {
         await _apiService.storeRole(_user!.role!);
       }
@@ -35,6 +47,55 @@ class UserProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> loginWithGoogle(String idToken) async {
+    _state = UserState.loading;
+    notifyListeners();
+    try {
+      final userData = await _apiService.loginWithGoogle(idToken);
+      _user = User.fromJson(userData);
+      await _apiService.storeUserProfile(userData);
+      if (_user!.role != null) {
+        await _apiService.storeRole(_user!.role!);
+      }
+      _state = UserState.success;
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      _state = UserState.error;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> registerWithGoogle({
+    required String name,
+    required String email,
+    required String idToken,
+  }) async {
+    _state = UserState.loading;
+    notifyListeners();
+    try {
+      final userData = await _apiService.registerWithGoogle(
+        name: name,
+        email: email,
+        idToken: idToken,
+      );
+      _user = User.fromJson(userData);
+      await _apiService.storeUserProfile(userData);
+      if (_user!.role != null) {
+        await _apiService.storeRole(_user!.role!);
+      }
+      _state = UserState.success;
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      _state = UserState.error;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> requestPasswordReset(String email) async {
     _state = UserState.loading;
     notifyListeners();
@@ -47,17 +108,22 @@ class UserProvider with ChangeNotifier {
       _state = UserState.error;
       _errorMessage = e.toString();
       notifyListeners();
-      rethrow; 
+      rethrow;
     }
   }
-  Future<void> resetPassword(String email, String otp, String newPassword) async {
+
+  Future<void> resetPassword(
+    String email,
+    String otp,
+    String newPassword,
+  ) async {
     _state = UserState.loading;
     notifyListeners();
 
     try {
       await _apiService.resetPasswordWithOTP(
-        email: email, 
-        otp: otp, 
+        email: email,
+        otp: otp,
         newPassword: newPassword,
       );
       _state = UserState.success;
@@ -69,6 +135,7 @@ class UserProvider with ChangeNotifier {
       rethrow;
     }
   }
+
   Future<void> fetchUser() async {
     _state = UserState.loading;
     notifyListeners();
@@ -79,14 +146,20 @@ class UserProvider with ChangeNotifier {
         userData['role'] = storedRole;
       }
       _user = User.fromJson(userData);
+      await _apiService.storeUserProfile(userData);
       _state = UserState.success;
       notifyListeners();
     } catch (e) {
-      _state = UserState.error;
-      _errorMessage = e.toString();
+      if (_user != null) {
+        _state = UserState.success;
+      } else {
+        _state = UserState.error;
+        _errorMessage = e.toString();
+      }
       notifyListeners();
     }
   }
+
   Future<void> updateUser({
     required String name,
     required String school,
@@ -94,7 +167,7 @@ class UserProvider with ChangeNotifier {
     required String semester,
   }) async {
     if (_user == null) return;
-    
+
     final currentUser = _user!;
     _state = UserState.loading;
     notifyListeners();
@@ -108,11 +181,11 @@ class UserProvider with ChangeNotifier {
         branch: branch,
         semester: semester,
         phone: currentUser.phone,
-        role: currentUser.role, 
+        role: currentUser.role,
       );
 
       await _apiService.updateUserProfile(updatedUser);
-      
+
       _user = updatedUser;
       _state = UserState.success;
       notifyListeners();
@@ -120,9 +193,10 @@ class UserProvider with ChangeNotifier {
       _errorMessage = e.toString();
       _state = UserState.error;
       notifyListeners();
-      rethrow; 
+      rethrow;
     }
   }
+
   Future<void> deleteUserAccount() async {
     _state = UserState.loading;
     notifyListeners();
@@ -131,11 +205,11 @@ class UserProvider with ChangeNotifier {
       await _apiService.deleteUserProfile();
       await _apiService.deleteToken();
       await _apiService.deleteRole();
-      
+
       _user = null;
       _state = UserState.initial;
       _errorMessage = '';
-      
+
       notifyListeners();
     } catch (e) {
       _errorMessage = e.toString();

@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "1044009284481",
+    "project_id": "kiit-quest",
+    "storage_bucket": "kiit-quest.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1044009284481:android:f31cdc67cbdf40f083ae80",
+        "android_client_info": {
+          "package_name": "com.kiitquest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1044009284481-kupr4g46fjfke8g05mrelvcapbao6ln3.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
+          "client_id": "1044009284481-v3n1rrrhh1ce27q2evihenfnisi0lhe9.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
+          "client_id": "1044009284481-kosamf1krs08o2hs82kab2c5lglfd7a6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARUTzbMgxIy4wgb1RBvLOfqLGGR7EwMtE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

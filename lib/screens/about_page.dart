@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
+
+  Future<void> _launchEmail() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: 'kiitquest@gmail.com',
+      queryParameters: {
+        'subject': 'Support/Feedback for KIIT QUEST',
+        'body': 'Hi Abhishek,\n\nI wanted to reach out regarding...'
+      },
+    );
+
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(emailLaunchUri);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +35,6 @@ class AboutPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            
             Column(
               children: [
                 Container(
@@ -58,7 +73,10 @@ class AboutPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE8EAF6),
                     borderRadius: BorderRadius.circular(16),
@@ -74,8 +92,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ],
             ),
-            
-            
+
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -99,8 +116,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
             ),
-            
-            
+
             Row(
               children: [
                 Expanded(
@@ -128,17 +144,13 @@ class AboutPage extends StatelessWidget {
                 ),
               ],
             ),
-            
-            
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFFE8EAF6),
-                    const Color(0xFFF3E5F5),
-                  ],
+                  colors: [const Color(0xFFE8EAF6), const Color(0xFFF3E5F5)],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
@@ -190,8 +202,7 @@ class AboutPage extends StatelessWidget {
                 ],
               ),
             ),
-            
-            
+
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -208,9 +219,7 @@ class AboutPage extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    
-                  },
+                  onTap: _launchEmail,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
@@ -262,8 +271,7 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
             ),
-            
-            
+
             const Text(
               "Made with ❤️ for KIIT Students",
               style: TextStyle(
