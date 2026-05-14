@@ -101,7 +101,7 @@ class SubjectProvider extends ChangeNotifier {
         _subjectState = SubjectState.success;
       } else {
         _subjectState = SubjectState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage = "Please check your internet connection.";
       }
     }
     notifyListeners();
@@ -126,7 +126,7 @@ class SubjectProvider extends ChangeNotifier {
         _yearState = SubjectState.success;
       } else {
         _yearState = SubjectState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage = "Please check your internet connection.";
       }
     }
     notifyListeners();
@@ -196,7 +196,7 @@ class SubjectProvider extends ChangeNotifier {
         _studyMaterialState = SubjectState.success;
       } else {
         _studyMaterialState = SubjectState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage = "Please check your internet connection.";
       }
     }
     notifyListeners();
@@ -221,7 +221,7 @@ class SubjectProvider extends ChangeNotifier {
         _studyMaterialState = SubjectState.success;
       } else {
         _studyMaterialState = SubjectState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage = "Please check your internet connection.";
       }
     }
     notifyListeners();
