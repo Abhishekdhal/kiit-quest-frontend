@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
-  Future<void> _launchEmail() async {
+  Future<void> _launchEmail(BuildContext context) async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
       path: 'kiitquest@gmail.com',
@@ -227,7 +227,7 @@ class AboutPage extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  onTap: _launchEmail,
+                  onTap: () => _launchEmail(context),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
