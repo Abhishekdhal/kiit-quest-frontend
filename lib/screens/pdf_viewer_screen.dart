@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'dart:io' show Platform, File;
-import 'package:flutter_cached_pdfview/flutter_cached_pdfview.dart';
+import 'dart:io' show File;
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:kiit_quest/services/api_service.dart';
 import 'package:kiit_quest/services/download_service.dart';
@@ -37,6 +36,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
   bool _isDownloading = false;
   String? _localPath;
   bool _isLocalFile = false;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -121,8 +121,9 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
   }
 
   Future<void> _launchURL(String url) async {
-    if (await canLaunch(url)) {
-      await launch(url);
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
       throw 'Could not launch $url';
     }
@@ -131,7 +132,6 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
   @override
   Widget build(BuildContext context) {
     final String processedUrl = _convertDriveUrlToProxyUrl(widget.fileUrl);
-    final bool useSyncfusion = !kIsWeb;
 
     return Scaffold(
       backgroundColor: const Color(0xFF2C2416),
@@ -241,57 +241,63 @@ class _PdfViewerScreenState extends State<PdfViewerScreen>
                           decoration: const BoxDecoration(
                             color: bookBackground,
                           ),
-                          child: kIsWeb
-                              ? Center(
-                                  child: ElevatedButton(
-                                    onPressed: () => _launchURL(processedUrl),
-                                    child: const Text('Open PDF in New Tab'),
-                                  ),
-                                )
-                              : _isLocalFile && _localPath != null && File(_localPath!).existsSync()
-                                  ? SfPdfViewer.file(
-                                      File(_localPath!),
-                                      key: Key(_localPath!), // Force rebuild when path is set
-                                      controller: _pdfController,
-                                      pageLayoutMode: PdfPageLayoutMode.continuous,
-                                      enableDoubleTapZooming: true,
-                                      onDocumentLoaded: (details) {
-                                        setState(() {
-                                          _totalPages = details.document.pages.count;
-                                        });
-                                      },
-                                      onDocumentLoadFailed: (details) {
-                                        // FALLBACK: If local file fails, try network silently
-                                        setState(() {
-                                          _isLocalFile = false;
-                                        });
-                                      },
-                                      onPageChanged: (details) {
-                                        setState(() {
-                                          _currentPage = details.newPageNumber;
-                                        });
-                                      },
+                          child: _hasError
+                              ? _buildErrorPlaceholder()
+                              : kIsWeb
+                                  ? Center(
+                                      child: ElevatedButton(
+                                        onPressed: () => _launchURL(processedUrl),
+                                        child: const Text('Open PDF in New Tab'),
+                                      ),
                                     )
-                                  : SfPdfViewer.network(
-                                      processedUrl,
-                                      key: Key(processedUrl),
-                                      controller: _pdfController,
-                                      pageLayoutMode: PdfPageLayoutMode.continuous,
-                                      enableDoubleTapZooming: true,
-                                      onDocumentLoaded: (details) {
-                                        setState(() {
-                                          _totalPages = details.document.pages.count;
-                                        });
-                                      },
-                                      onDocumentLoadFailed: (details) {
-                                        // Silent failure for network fallback or minor metadata issues
-                                      },
-                                      onPageChanged: (details) {
-                                        setState(() {
-                                          _currentPage = details.newPageNumber;
-                                        });
-                                      },
-                                    ),
+                                  : _isLocalFile && _localPath != null && File(_localPath!).existsSync()
+                                      ? SfPdfViewer.file(
+                                          File(_localPath!),
+                                          key: Key(_localPath!), // Force rebuild when path is set
+                                          controller: _pdfController,
+                                          pageLayoutMode: PdfPageLayoutMode.continuous,
+                                          enableDoubleTapZooming: true,
+                                          onDocumentLoaded: (details) {
+                                            setState(() {
+                                              _totalPages = details.document.pages.count;
+                                              _hasError = false;
+                                            });
+                                          },
+                                          onDocumentLoadFailed: (details) {
+                                            // FALLBACK: If local file fails, try network silently
+                                            setState(() {
+                                              _isLocalFile = false;
+                                            });
+                                          },
+                                          onPageChanged: (details) {
+                                            setState(() {
+                                              _currentPage = details.newPageNumber;
+                                            });
+                                          },
+                                        )
+                                      : SfPdfViewer.network(
+                                          processedUrl,
+                                          key: Key(processedUrl),
+                                          controller: _pdfController,
+                                          pageLayoutMode: PdfPageLayoutMode.continuous,
+                                          enableDoubleTapZooming: true,
+                                          onDocumentLoaded: (details) {
+                                            setState(() {
+                                              _totalPages = details.document.pages.count;
+                                              _hasError = false;
+                                            });
+                                          },
+                                          onDocumentLoadFailed: (details) {
+                                            setState(() {
+                                              _hasError = true;
+                                            });
+                                          },
+                                          onPageChanged: (details) {
+                                            setState(() {
+                                              _currentPage = details.newPageNumber;
+                                            });
+                                          },
+                                        ),
                         ),
 
                         Positioned(

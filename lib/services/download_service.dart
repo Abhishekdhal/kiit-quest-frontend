@@ -107,9 +107,8 @@ class DownloadService {
       }
 
       if (Platform.isAndroid) {
-        // Aggressive permission request
+        // Normal storage permission request
         await Permission.storage.request();
-        await Permission.manageExternalStorage.request();
       }
 
       Directory? publicDir;

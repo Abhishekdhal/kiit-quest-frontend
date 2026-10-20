@@ -185,6 +185,7 @@ class UserProvider with ChangeNotifier {
       );
 
       await _apiService.updateUserProfile(updatedUser);
+      await _apiService.storeUserProfile(updatedUser.toJson());
 
       _user = updatedUser;
       _state = UserState.success;

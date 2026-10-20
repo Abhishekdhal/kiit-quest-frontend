@@ -1137,27 +1137,30 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                                                           valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                                         ),
                                                       )
-                                                    : Row(
-                                                        mainAxisAlignment: MainAxisAlignment.center,
-                                                        children: [
-                                                          Image.asset(
-                                                            'assets/google_logo.png',
-                                                            height: 22,
-                                                            width: 22,
-                                                            errorBuilder: (context, error, stackTrace) => 
-                                                              const Icon(Icons.account_circle, size: 22, color: Colors.white70),
-                                                          ),
-                                                          const SizedBox(width: 16),
-                                                          const Text(
-                                                            "Continue with Google",
-                                                            style: TextStyle(
-                                                              color: Color(0xFF5e35b1),
-                                                              fontSize: 16,
-                                                              fontWeight: FontWeight.bold,
-                                                              letterSpacing: 0.5,
+                                                    : FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        child: Row(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Image.asset(
+                                                              'assets/google_logo.png',
+                                                              height: 22,
+                                                              width: 22,
+                                                              errorBuilder: (context, error, stackTrace) => 
+                                                                const Icon(Icons.account_circle, size: 22, color: Colors.white70),
                                                             ),
-                                                          ),
-                                                        ],
+                                                            const SizedBox(width: 16),
+                                                            const Text(
+                                                              "Continue with Google",
+                                                              style: TextStyle(
+                                                                color: Color(0xFF5e35b1),
+                                                                fontSize: 16,
+                                                                fontWeight: FontWeight.bold,
+                                                                letterSpacing: 0.5,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
                                                       ),
                                               ),
                                             ),
